@@ -77,7 +77,7 @@ impl Default for NgdpClient {
 impl NgdpClient {
     pub fn new() -> Self {
         Self {
-            http: reqwest::Client::builder()
+            http: crate::tls::client_builder()
                 .connect_timeout(Duration::from_secs(30))
                 .build()
                 .expect("reqwest client"),

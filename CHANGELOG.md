@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- HTTPS connections prefer the post-quantum key exchange X25519MLKEM768 and
+  fall back to the classic groups. rustls now uses aws-lc-rs instead of ring,
+  which it deprecated. The bundled certificate roots stay the same.
+
 ## v0.4.1 - 2026-11-17
 
 ### Fixed

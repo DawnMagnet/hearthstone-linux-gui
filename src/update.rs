@@ -79,7 +79,7 @@ pub async fn latest_release(cache_file: &Path) -> Result<Release> {
 }
 
 async fn fetch_latest() -> Result<Release> {
-    let client = reqwest::Client::builder()
+    let client = crate::tls::client_builder()
         .user_agent(USER_AGENT)
         .timeout(std::time::Duration::from_secs(30))
         .build()
