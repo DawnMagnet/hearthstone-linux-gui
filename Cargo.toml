@@ -56,11 +56,13 @@ flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs", 
 hex = "0.4.3"
 md5 = "0.8.1"
 pbkdf2 = "0.13.0"
-# Stay on 0.12. 0.13 switches rustls to the aws-lc-rs backend (cmake and a C
-# toolchain, a risk for the EL8 AppImage and Nix) and to system certificate
-# roots instead of webpki-roots, which changes certificate behavior in Flatpak
-# and AppImage.
-reqwest = { version = "0.12.28", default-features = false, features = ["json", "rustls-tls", "stream"] }
+# Stay on 0.12. 0.13 switches from webpki-roots to system certificate roots,
+# which changes certificate behavior in Flatpak and AppImage. The crypto
+# provider is chosen in src/tls.rs.
+reqwest = { version = "0.12.28", default-features = false, features = ["json", "rustls-tls-webpki-roots-no-provider", "stream"] }
+# aws-lc-rs instead of ring, which rustls deprecated in 0.23.48 because it has
+# no post-quantum key exchange. It needs a C compiler.
+rustls = { version = "0.23.46", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 sha1 = "0.11.0"

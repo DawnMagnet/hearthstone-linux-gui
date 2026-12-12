@@ -119,7 +119,7 @@ pub fn sync_after_launch(
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()?;
-    let client = reqwest::Client::builder()
+    let client = crate::tls::client_builder()
         .user_agent(USER_AGENT)
         .timeout(Duration::from_secs(30))
         .build()?;
