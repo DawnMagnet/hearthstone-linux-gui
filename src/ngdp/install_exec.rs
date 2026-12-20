@@ -310,7 +310,7 @@ mod tests {
     }
 
     fn offline_cdn(cache: &Path) -> RemoteCdn {
-        RemoteCdn::from_forced_url(reqwest::Client::new(), "http://127.0.0.1:9/tpr/hs")
+        RemoteCdn::from_forced_url(crate::tls::client(), "http://127.0.0.1:9/tpr/hs")
             .unwrap()
             .with_cache_dir(cache)
     }
@@ -749,7 +749,7 @@ mod tests {
         let server = crate::test_http::FakeServer::start(blte_plain(b"hello"), Default::default());
         let temp = tempfile::tempdir().unwrap();
         let base = format!("http://{}/tpr/hs", server.addr());
-        let cdn = RemoteCdn::from_forced_url(reqwest::Client::new(), &base)
+        let cdn = RemoteCdn::from_forced_url(crate::tls::client(), &base)
             .unwrap()
             .with_cache_dir(temp.path());
         let key = ek(6);

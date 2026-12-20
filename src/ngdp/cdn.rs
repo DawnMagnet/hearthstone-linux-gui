@@ -512,7 +512,7 @@ mod tests {
     use super::RemoteCdn;
 
     fn cached_test_cdn(cache_dir: &std::path::Path) -> RemoteCdn {
-        RemoteCdn::from_forced_url(reqwest::Client::new(), "https://example.com/tpr/hs")
+        RemoteCdn::from_forced_url(crate::tls::client(), "https://example.com/tpr/hs")
             .unwrap()
             .with_cache_dir(cache_dir)
     }

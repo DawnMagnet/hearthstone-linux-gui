@@ -16,7 +16,7 @@ use std::{
 use tokio_util::sync::CancellationToken;
 
 fn client() -> reqwest::Client {
-    reqwest::Client::builder()
+    crate::tls::client_builder()
         .no_proxy()
         .connect_timeout(Duration::from_secs(2))
         .build()

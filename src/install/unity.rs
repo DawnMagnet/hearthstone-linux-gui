@@ -127,7 +127,7 @@ async fn download_unity(
         archive = %archive_path.display(),
         "downloading Unity archive"
     );
-    let client = reqwest::Client::builder()
+    let client = crate::tls::client_builder()
         .connect_timeout(Duration::from_secs(30))
         .build()?;
     download::download_file(&client, &url, &archive_path, cancel.cloned(), |update| {
@@ -153,7 +153,7 @@ impl From<DownloadProgress> for UnityDownloadProgress {
 
 async fn fetch_unity_archive_hash(version: &str) -> Result<String> {
     debug!(version = %version, "fetching Unity archive hash");
-    let text = reqwest::Client::new()
+    let text = crate::tls::client()
         .get("https://services.api.unity.com/unity/editor/release/v1/releases")
         .query(&[
             ("version", version),
