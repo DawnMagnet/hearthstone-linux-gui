@@ -14,4 +14,4 @@ crate-type = ["cdylib"]
 hearthstone-linux-gui-commerce = { path = "../../commerce" }
 
 [dev-dependencies]
-serde_json = "1.0.154"
+serde_json = "1.0.157"

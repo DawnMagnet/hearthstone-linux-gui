@@ -8,6 +8,14 @@
   fall back to the classic groups. rustls now uses aws-lc-rs instead of ring,
   which it deprecated. The bundled certificate roots stay the same.
 
+### Fixed
+
+- `cargo audit` is clean on both lock files. `serde_json` 1.0.157 and `url`
+  2.5.9 close RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659 and
+  RUSTSEC-2026-0592. Yanked `serde` 1.0.229 and `pin-project-lite` 0.2.17
+  move to 1.0.230 and 0.2.19. Compatible crate updates stay within the GTK
+  4.6 baseline; reqwest stays on 0.12 with the aws-lc-rs provider.
+
 ## v0.4.1 - 2026-11-17
 
 ### Fixed
