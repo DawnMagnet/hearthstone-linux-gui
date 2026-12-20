@@ -1,12 +1,23 @@
 # Changelog
 
-## Unreleased
+## v0.4.2 - 2026-12-20
+
+### Added
+
+- The game still loads `libblz_commerce_sdk_plugin.so` and
+  `libcommerce_http_client.so`. Those libraries now run a read-only commerce
+  session: the SWIG lifecycle, virtual-currency balance (`XSH` and `XSR`),
+  and the personalized shop and product catalog documents from
+  `docs/commerce-spec.md`. Purchase calls return before any transport work.
+  HTTP paths stay unspecified, so the shipped libraries do not open the live
+  shop. Tests replay fixtures without the network (#89).
 
 ### Changed
 
 - HTTPS connections prefer the post-quantum key exchange X25519MLKEM768 and
   fall back to the classic groups. rustls now uses aws-lc-rs instead of ring,
-  which it deprecated. The bundled certificate roots stay the same.
+  which it deprecated. The bundled certificate roots stay the same. reqwest
+  stays on 0.12. All HTTPS clients are created through `src/tls.rs` (#94).
 
 ### Fixed
 
@@ -14,7 +25,17 @@
   2.5.9 close RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659 and
   RUSTSEC-2026-0592. Yanked `serde` 1.0.229 and `pin-project-lite` 0.2.17
   move to 1.0.230 and 0.2.19. Compatible crate updates stay within the GTK
-  4.6 baseline; reqwest stays on 0.12 with the aws-lc-rs provider.
+  4.6 baseline; reqwest stays on 0.12 with the aws-lc-rs provider (#97).
+
+### Maintenance
+
+- The Nix `rust-overlay` input is updated so evaluating the flake against a
+  recent nixpkgs no longer prints `stdenv.isLinux` / `stdenv.isDarwin`
+  deprecation warnings. The Rust toolchain stays pinned to 1.92.0 (#96).
+- Log retention tests pass one `fixed_today()` value into the `_at` helpers,
+  so a UTC midnight cannot change which rotated logs a test keeps or
+  deletes (#91).
+- GitHub Actions: `cachix/install-nix-action` is v32.1.0 (#97).
 
 ## v0.4.1 - 2026-11-17
 
