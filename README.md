@@ -20,7 +20,7 @@
   <img alt="Linux x86_64" src="https://img.shields.io/badge/Linux-x86__64-2f6f73?style=flat-square">
   <img alt="GTK4" src="https://img.shields.io/badge/GTK-4-4a86cf?style=flat-square">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-native-b94700?style=flat-square">
-  <img alt="Packages" src="https://img.shields.io/badge/AppImage%20%7C%20DEB%20%7C%20RPM%20%7C%20Nix-ready-6750a4?style=flat-square">
+  <img alt="Packages" src="https://img.shields.io/badge/AppImage%20%7C%20DEB%20%7C%20RPM%20%7C%20Flatpak%20%7C%20Nix-ready-6750a4?style=flat-square">
 </p>
 
 **Hearthstone Linux Launcher** (`hearthstone-linux-gui`) is an unofficial,
@@ -51,7 +51,7 @@ to distribute and maintain.
 | Manual command-line flow | Button-driven install, login, update, and launch |
 | Python/Bash toolchain expected by users | Packaged runtime; no Python or Bash environment needed for normal use |
 | External `keg` downloader workflow | Native Rust NGDP downloader with cache and verification |
-| Distro-specific setup pain | AppImage, DEB, RPM, and native Nix package outputs |
+| Distro-specific setup pain | AppImage, DEB, RPM, Flatpak, and native Nix package outputs |
 
 ## Highlights
 
