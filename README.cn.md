@@ -20,7 +20,7 @@
   <img alt="Linux x86_64" src="https://img.shields.io/badge/Linux-x86__64-2f6f73?style=flat-square">
   <img alt="GTK4" src="https://img.shields.io/badge/GTK-4-4a86cf?style=flat-square">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-native-b94700?style=flat-square">
-  <img alt="Packages" src="https://img.shields.io/badge/AppImage%20%7C%20DEB%20%7C%20RPM%20%7C%20Nix-ready-6750a4?style=flat-square">
+  <img alt="Packages" src="https://img.shields.io/badge/AppImage%20%7C%20DEB%20%7C%20RPM%20%7C%20Flatpak%20%7C%20Nix-ready-6750a4?style=flat-square">
 </p>
 
 **hearthstone-linux-gui** 是一个原生 GTK4 桌面管理器，用于在 Linux 上安装、更新、登录并启动炉石传说。本项目从原始
@@ -44,7 +44,7 @@
 | 依赖命令行流程 | 安装、登录、更新、启动全部按钮化 |
 | 用户侧需要准备 Python/Bash 等环境 | 发布包自带运行环境，普通使用无需 Python 或 Bash 环境 |
 | 依赖外部 `keg` 下载流程 | Rust 原生 NGDP 下载器，支持缓存和校验 |
-| 不同发行版准备成本较高 | 同时提供 AppImage、DEB、RPM 和 Nix 原生包 |
+| 不同发行版准备成本较高 | 同时提供 AppImage、DEB、RPM、Flatpak 和 Nix 原生包 |
 
 ## 核心特性
 
