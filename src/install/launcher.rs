@@ -1,5 +1,5 @@
 use super::compatibility;
-use crate::{config::AppConfig, game_options, host_env, i18n::Phrase, phrase, tr};
+use crate::{config::AppConfig, game_options, graphics_diag, host_env, i18n::Phrase, phrase, tr};
 use anyhow::{Context, Result};
 use std::{
     collections::HashSet,
@@ -48,7 +48,6 @@ pub fn launch_game(
     );
     compatibility::patch_corefoundation_imports(game_dir)?;
     compatibility::install_window_icon(game_dir);
-    log_graphics_options();
     let bundled_interpreter = ensure_bundled_interpreter(&exe);
 
     info!(
@@ -84,6 +83,21 @@ pub fn launch_game(
     }
     let wrappers = wrapper_chain(options, find_in_path);
     let runner = find_runtime_runner();
+    let wrapper_names: Vec<String> = wrappers
+        .iter()
+        .filter_map(|path| {
+            path.file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+        })
+        .collect();
+    graphics_diag::log_launch(&graphics_diag::LaunchContext {
+        use_discrete_gpu: options.use_discrete_gpu,
+        use_gamemode: options.use_gamemode,
+        use_mangohud: options.use_mangohud,
+        wrappers: &wrapper_names,
+        runtime_runner: runner.as_deref(),
+        graphics_env: &graphics_env,
+    });
     debug!(ld_library_path = ?library_path, "configured game library path");
     match runner.as_ref() {
         Some(runner) => {
@@ -586,28 +600,6 @@ fn print_interpreter(candidates: &[PathBuf], exe: &Path) -> Option<String> {
 /// is not mistaken for a system installation.
 fn find_in_path(command: &str) -> Option<PathBuf> {
     host_env::find_in_path(command)
-}
-
-/// Records the graphics keys that matter for launch diagnostics, including
-/// the Low-quality workaround tracked in issue #39.
-fn log_graphics_options() {
-    let Some(path) = game_options::options_path() else {
-        debug!("HOME is unset; skipping options.txt graphics log");
-        return;
-    };
-    match game_options::GameOptions::load(&path) {
-        Ok(options) => info!(
-            path = %path.display(),
-            graphicsquality = options.get("graphicsquality").unwrap_or("unset"),
-            vsync = options.vsync(),
-            "loaded game graphics options"
-        ),
-        Err(error) => warn!(
-            path = %path.display(),
-            error = %error,
-            "could not read options.txt for launch diagnostics"
-        ),
-    }
 }
 
 /// Whether the game's `options.txt` switches VSync off (`vsync=0`).

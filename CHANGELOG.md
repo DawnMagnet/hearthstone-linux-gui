@@ -10,8 +10,9 @@
   NVIDIA (#39, #13), and tells users to install the full package after a
   black screen or a missing-stub error (#95).
 - Game settings show that Low graphics quality is the workaround when boards
-  or hero skins freeze or glitch. Launch logs record `graphicsquality` and
-  VSync from `options.txt`.
+  or hero skins freeze or glitch. Each launch writes a structured graphics
+  diagnostics block covering the session, DRM GPUs, graphics environment
+  variables, and `options.txt` display settings.
 - A copied launcher binary can still find stub libraries from
   `XDG_DATA_DIRS` or the usual `/usr/share` prefixes. The missing-stub error
   tells the user to install the full package.
