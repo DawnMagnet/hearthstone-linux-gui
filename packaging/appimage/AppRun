@@ -81,7 +81,7 @@ export HEARTHSTONE_LINUX_STUBS="$APPDIR/usr/share/hearthstone-linux-gui/stubs"
 # Only the GUI process gets the compat copies; the host value was recorded
 # above and host_env puts it back for every child.
 host_wayland_is_old() {
-  host=$(ldconfig -p 2>/dev/null | awk '$1 == "libwayland-client.so.0" { print $NF; exit }')
+  host=$(ldconfig -p 2>/dev/null | awk '$1 == "libwayland-client.so.0" && path == "" { path = $NF } END { if (path != "") print path }')
   [ -n "$host" ] || return 0
   real=$(readlink -f "$host" 2>/dev/null || printf '%s\n' "$host")
   base=$(basename "$real")

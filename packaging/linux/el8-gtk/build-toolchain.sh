@@ -110,7 +110,7 @@ rustc --version
 echo "== pcre2 ${PCRE2_VERSION}"
 extract "$(fetch "$PCRE2_URL" "$PCRE2_SHA256" "pcre2-${PCRE2_VERSION}.tar.bz2")" "$src/pcre2"
 autotools_install "$src/pcre2" --enable-pcre2-16 --enable-pcre2-32
-pkg-config --modversion libpcre2-8 | grep -qx "$PCRE2_VERSION"
+[ "$(pkg-config --modversion libpcre2-8)" = "$PCRE2_VERSION" ]
 
 echo "== glib ${GLIB_VERSION}"
 extract "$(fetch "$GLIB_URL" "$GLIB_SHA256" "glib-${GLIB_VERSION}.tar.xz")" "$src/glib"
@@ -219,11 +219,11 @@ ldconfig
 font_list="$(fc-conflist)"
 printf '%s\n' "$font_list"
 # dladdr reports the path with the libdir left in it ($ORIGIN/../etc/...).
-if ! printf '%s\n' "$font_list" | grep -Eq '/usr/local/(lib/\.\./)?etc/fonts/fonts.conf'; then
+if ! printf '%s\n' "$font_list" | grep -E '/usr/local/(lib/\.\./)?etc/fonts/fonts.conf' >/dev/null; then
   echo "error: bundled fontconfig did not load $prefix/etc/fonts/fonts.conf" >&2
   exit 1
 fi
-if printf '%s\n' "$font_list" | awk '{ print $2 }' | sed 's/:$//' | grep -qx '/etc/fonts/fonts.conf'; then
+if printf '%s\n' "$font_list" | awk '{ print $2 }' | sed 's/:$//' | grep -x '/etc/fonts/fonts.conf' >/dev/null; then
   echo "error: bundled fontconfig loaded the host fonts.conf" >&2
   exit 1
 fi
@@ -389,8 +389,20 @@ pkg-config --modversion glib-2.0
 pkg-config --modversion gtk4
 pkg-config --modversion libadwaita-1
 pkg-config --modversion wayland-client
-pkg-config --modversion gtk4 | grep -qx '4.12.*'
-pkg-config --modversion libadwaita-1 | grep -qx '1.4.*'
+case "$(pkg-config --modversion gtk4)" in
+  4.12.*) ;;
+  *)
+    echo "error: gtk4 $(pkg-config --modversion gtk4) is not 4.12.x" >&2
+    exit 1
+    ;;
+esac
+case "$(pkg-config --modversion libadwaita-1)" in
+  1.4.*) ;;
+  *)
+    echo "error: libadwaita $(pkg-config --modversion libadwaita-1) is not 1.4.x" >&2
+    exit 1
+    ;;
+esac
 python3.11 - <<'PY'
 import subprocess
 ver = subprocess.check_output(["pkg-config", "--modversion", "wayland-client"], text=True).strip()
@@ -401,7 +413,7 @@ print("wayland-client", ver, "ok")
 PY
 
 while IFS= read -r -d '' so; do
-  if readelf -d "$so" 2>/dev/null | grep -E 'RPATH|RUNPATH' | grep -q '/opt/rh'; then
+  if readelf -d "$so" 2>/dev/null | grep -E 'RPATH|RUNPATH' | grep -F '/opt/rh' >/dev/null; then
     echo "error: $so is linked with a gcc-toolset RPATH" >&2
     exit 1
   fi
