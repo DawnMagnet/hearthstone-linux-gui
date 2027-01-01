@@ -2,15 +2,27 @@
 
 ## Unreleased
 
+### Fixed
+
+- AppImage packaging no longer fails with exit 141 (`SIGPIPE`) when a
+  `pipefail` pipeline closed early. `ldconfig -p` and `readelf -d` are read
+  in full instead of stopping at the first `awk` match, and ELF magic is
+  checked without `head | grep -q`. The same early-exit `grep -q` pipelines
+  in the EL8 GTK toolchain script are gone.
+
 ### Changed
 
 - Troubleshooting in the English, Chinese, and German READMEs now treats the
   Unity `DBufferClear` line as a common log message, documents the Low
-  graphics-quality workaround for board and hero-skin freezes on AMD and
-  NVIDIA (#39, #13), and tells users to install the full package after a
-  black screen or a missing-stub error (#95).
+  graphics-quality workaround for board and hero-skin display freezes on AMD
+  and NVIDIA (#39, #13), and tells users to install the full package after a
+  black screen or a missing-stub error (#95). The #39 notes distinguish
+  in-game recovery (`ESC` → `Settings` → `Graphics Quality` → `Low`, which
+  restores the picture immediately) from the launcher Game settings, which
+  write `options.txt` for the next launch.
 - Game settings show that Low graphics quality is the workaround when boards
-  or hero skins freeze or glitch. Each launch writes a structured graphics
+  or hero skins freeze the display or glitch, and that the launcher setting
+  applies on the next launch. Each launch writes a structured graphics
   diagnostics block covering the session, DRM GPUs, graphics environment
   variables, and `options.txt` display settings.
 - A copied launcher binary can still find stub libraries from

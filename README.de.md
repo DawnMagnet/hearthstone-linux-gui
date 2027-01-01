@@ -271,7 +271,7 @@ Hearthstone Deck Tracker unter Windows tut.
 | `--write-token` meldet ein ungültiges Token-Format | Regionspräfix und beide Bindestriche beibehalten (`XX-<32 Zeichen>-<Konto-ID>`); die Länge der Konto-ID ist je Konto verschieden. |
 | Das Spiel trennt die Battle.net-Verbindung mit TLS-Fehlern | Siehe [Zertifikatsfehler auf Rolling-Release-Distributionen](#zertifikatsfehler-auf-rolling-release-distributionen). |
 | Das Spielfenster ist beim Start weiß oder flackert | Siehe [Weißes oder flackerndes Fenster beim Start](#weißes-oder-flackerndes-fenster-beim-start). |
-| Spielbretter, Heldenporträts oder Partien frieren oberhalb der niedrigen Grafik ein oder werden fehlerhaft dargestellt | In den Spieleinstellungen **Grafikqualität** auf **Niedrig** stellen und das Spiel neu starten. Siehe [Einfrieren oder Darstellungsfehler oberhalb von Niedrig](#einfrieren-oder-darstellungsfehler-oberhalb-von-niedrig). |
+| Spielbretter oder Heldenporträts frieren die Anzeige oberhalb von Niedrig ein oder werden fehlerhaft dargestellt | Während das Spiel läuft, **ESC** → **Einstellungen** → **Grafikqualität** → **Niedrig** wählen; das Bild stellt sich sofort wieder her. Die Spieleinstellungen des Launchers schreiben `options.txt` für den nächsten Start. Siehe [Einfrieren oder Darstellungsfehler oberhalb von Niedrig](#einfrieren-oder-darstellungsfehler-oberhalb-von-niedrig). |
 | Nach **Spielen** bleibt der Bildschirm schwarz, oder Installieren / Aktualisieren meldet fehlende Stub-Bibliotheken | Auf die neueste Version aktualisieren und das vollständige Paket installieren. Siehe [Schwarzer Bildschirm oder fehlende Stub-Bibliotheken](#schwarzer-bildschirm-oder-fehlende-stub-bibliotheken). |
 | Die Installation wurde unterbrochen | Erneut auf **Installieren / Aktualisieren** klicken; fortsetzbare und zwischengespeicherte Downloads werden wiederverwendet. |
 | Das Spiel startet nach einem Update nicht | Einmal auf **Installieren / Aktualisieren** klicken, um Unity- und Laufzeitdateien zu reparieren. |
@@ -365,14 +365,24 @@ mit `MONO_TLS_PROVIDER=btls`.
 
 ### Einfrieren oder Darstellungsfehler oberhalb von Niedrig
 
-Auf AMD- und NVIDIA-GPUs können manche Spielbretter und Heldenporträts das
-Spiel einfrieren oder die Darstellung beschädigen, wenn die Grafikqualität
+Auf AMD- und NVIDIA-GPUs können manche Spielbretter und Heldenporträts die
+Anzeige einfrieren oder mit Artefakten beschädigen, wenn die Grafikqualität
 Mittel oder Hoch ist
 ([#39](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/39)).
-Stelle in den Spieleinstellungen des Launchers **Grafikqualität** auf
-**Niedrig**, oder setze `graphicsquality=0` in
-`~/Library/Preferences/Blizzard/Hearthstone/options.txt`, und starte das
-Spiel erneut. Diese Partien laufen auf Niedrig normal.
+Der Spielprozess läuft dabei weiter.
+
+Tritt das in einer Partie auf, drücke **ESC**, öffne **Einstellungen** und
+stelle **Grafikqualität** auf **Niedrig**. Das Bild stellt sich in derselben
+Sitzung sofort wieder her; ein Neustart ist nicht nötig. Wechselst du in
+derselben Sitzung zurück auf Mittel oder Hoch, kann der Fehler wiederkommen.
+
+Die Spieleinstellungen des Launchers schreiben `graphicsquality` vor dem
+Start nach
+`~/Library/Preferences/Blizzard/Hearthstone/options.txt`. Diese Änderung
+gilt beim nächsten Spielstart. Läuft das Spiel bereits, nutze die
+Grafikqualität im Spiel oder starte nach dem Speichern der
+Launcher-Einstellung neu. Du kannst `graphicsquality=0` auch selbst in
+`options.txt` setzen. Diese Partien laufen auf Niedrig normal.
 
 Der Launcher startet den offiziellen Unity-Player mit dem OpenGL-Treiber
 des Systems. Er schreibt keine Brett-, Porträt- oder Shader-Dateien um.

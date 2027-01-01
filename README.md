@@ -330,7 +330,7 @@ Windows.
 | `--write-token` says the token format is invalid | Keep the region prefix and both dashes (`XX-<32 characters>-<account id>`); the account id length varies between accounts. |
 | The game closes the Battle.net connection with TLS errors | See [Certificate failures on rolling distros](#certificate-failures-on-rolling-distros). |
 | The game window is solid white / flickers at launch | See [White or flickering window at launch](#white-or-flickering-window-at-launch). |
-| Boards, hero skins, or matches freeze or glitch above Low graphics | Set **Graphics quality** to **Low** in Game settings, then restart the game. See [Graphics freeze or glitches above Low](#graphics-freeze-or-glitches-above-low). |
+| Boards or hero skins freeze the display or glitch above Low graphics | While the game is running, press **ESC** → **Settings** → **Graphics Quality** → **Low**; the picture recovers immediately. The launcher's Game settings write `options.txt` for the next launch. See [Graphics freeze or glitches above Low](#graphics-freeze-or-glitches-above-low). |
 | Play shows a black screen, or Install / Update reports missing stub libraries | Upgrade to the latest release and install the full package. See [Black screen or missing stub libraries](#black-screen-or-missing-stub-libraries). |
 | Install was interrupted | Click **Install / Update** again; resumable and cached downloads will be reused. |
 | The game does not launch after an update | Click **Install / Update** once to repair Unity/runtime files. |
@@ -418,13 +418,22 @@ library from your distro's `mono-core` package into
 
 ### Graphics freeze or glitches above Low
 
-On both AMD and NVIDIA GPUs, some boards and hero skins can freeze the game
-or break rendering when graphics quality is Medium or High
-([#39](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/39)).
-Set **Graphics quality** to **Low** in the launcher's Game settings, or set
-`graphicsquality=0` in
-`~/Library/Preferences/Blizzard/Hearthstone/options.txt`, then start the
-game again. Those matches play normally at Low.
+On both AMD and NVIDIA GPUs, some boards and hero skins can freeze the
+display or break rendering with artifacts when graphics quality is Medium
+or High ([#39](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/39)).
+The game process keeps running.
+
+If this happens during a match, press **ESC**, open **Settings**, and set
+**Graphics Quality** to **Low**. The picture recovers immediately in that
+session; restarting the game is not required. Switching Graphics Quality
+back to Medium or High in the same session can bring the glitch back.
+
+The launcher's Game settings write `graphicsquality` to
+`~/Library/Preferences/Blizzard/Hearthstone/options.txt` before launch, so
+that change takes effect the next time the game starts. If the game is
+already running, use the in-game Graphics Quality control, or restart
+after saving the launcher setting. You can also set `graphicsquality=0` in
+`options.txt` yourself. Those matches play normally at Low.
 
 The launcher starts the official Unity player with the host OpenGL driver.
 It does not rewrite board, portrait, or shader assets. A High-versus-Low

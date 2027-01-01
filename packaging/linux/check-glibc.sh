@@ -13,6 +13,8 @@
 # RUNPATH would make the GUI load them even on a new host.
 #
 #   check-glibc.sh 2.28 /pkgroot AppDir
+# Avoid `head | grep -q` under pipefail: grep -q closes the pipe after the
+# magic bytes and head can exit 141 (SIGPIPE).
 set -euo pipefail
 
 max="${1:?usage: check-glibc.sh <max-glibc> <path>...}"
@@ -62,7 +64,7 @@ is_forbidden_path() {
 status=0
 highest=0
 while IFS= read -r -d '' file; do
-  head -c 4 "$file" 2>/dev/null | grep -q $'^\x7fELF' || continue
+  [ "$(head -c 4 "$file" 2>/dev/null || true)" = $'\x7fELF' ] || continue
   base="$(basename "$file")"
   if is_forbidden_path "$file"; then
     echo "error: bundled host-only library: $file" >&2

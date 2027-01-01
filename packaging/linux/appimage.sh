@@ -18,6 +18,10 @@
 #   input-method module, GSettings schemas) are added explicitly so the
 #   bundled GTK never loads host modules built against a different GTK/GLib.
 # - Tools are pinned to tagged releases and verified by checksum.
+#
+# Avoid early-closing pipes under `set -o pipefail`: a reader that stops
+# after the first match (`awk ... exit`, `grep -q`, `head`) can make the
+# writer die with SIGPIPE, and the pipeline then returns 141.
 set -euo pipefail
 
 root="${1:?usage: appimage.sh <pkgroot> <outdir>}"
@@ -160,7 +164,9 @@ excludes=(
 # non-excluded dependencies. Wayland server, GL, X11 and glibc stay out.
 resolve_lib() {
   local name="$1" src
-  src="$(ldconfig -p 2>/dev/null | awk -v n="$name" '$1 == n { print $NF; exit }')"
+  # Read the whole cache listing. `awk ... exit` would close the pipe early
+  # and ldconfig could die with SIGPIPE (exit 141) under pipefail.
+  src="$(ldconfig -p 2>/dev/null | awk -v n="$name" '$1 == n && path == "" { path = $NF } END { if (path != "") print path }')"
   if [ -z "$src" ] || [ ! -e "$src" ]; then
     echo "error: required library $name not found on the build host" >&2
     return 1
@@ -176,7 +182,7 @@ link_sonames() {
   for so in "$appdir/usr/lib"/*.so.*; do
     [ -f "$so" ] || continue
     [ -L "$so" ] && continue
-    soname="$(readelf -d "$so" 2>/dev/null | awk -F'[][]' '/SONAME/ { print $2; exit }')"
+    soname="$(readelf -d "$so" 2>/dev/null | awk -F'[][]' '/SONAME/ && soname == "" { soname = $2 } END { if (soname != "") print soname }')"
     [ -n "$soname" ] || continue
     if [ ! -e "$appdir/usr/lib/$soname" ]; then
       ln -s "$(basename "$so")" "$appdir/usr/lib/$soname"
@@ -227,7 +233,7 @@ link_sonames
 copy_host_lib() {
   local name="$1" src
   [ -e "$appdir/usr/lib/$name" ] && return 0
-  src="$(ldconfig -p 2>/dev/null | awk -v n="$name" '$1 == n { print $NF; exit }')"
+  src="$(ldconfig -p 2>/dev/null | awk -v n="$name" '$1 == n && path == "" { path = $NF } END { if (path != "") print path }')"
   if [ -z "$src" ] || [ ! -f "$src" ]; then
     echo "error: required library $name not found on the build host" >&2
     return 1
@@ -369,7 +375,7 @@ host_cxx_ok() {
 }
 cxx_bad=0
 while IFS= read -r -d '' file; do
-  head -c 4 "$file" 2>/dev/null | grep -q $'^\x7fELF' || continue
+  [ "$(head -c 4 "$file" 2>/dev/null || true)" = $'\x7fELF' ] || continue
   while read -r sym; do
     case "$sym" in
       GLIBCXX_*)
