@@ -3,6 +3,7 @@ pub mod config;
 pub mod download;
 
 pub mod game_options;
+pub mod graphics_diag;
 pub mod host_env;
 pub mod hsreplay;
 pub mod i18n;

@@ -1,6 +1,9 @@
 use crate::{game_options, util, Locale, Region};
 use anyhow::Result;
-use std::path::{Path, PathBuf};
+use std::{
+    env,
+    path::{Path, PathBuf},
+};
 use tracing::{debug, info};
 
 const MACOS_COREFOUNDATION_IMPORT: &[u8] =
@@ -259,22 +262,52 @@ fn copy_required(from: &Path, to: &Path) -> Result<()> {
     Ok(())
 }
 
+const RESOURCE_DIR_NAME: &str = "hearthstone-linux-gui";
+const DEFAULT_XDG_DATA_DIRS: &str = "/usr/local/share:/usr/share";
+
 fn resource_dir() -> Result<PathBuf> {
     if let Ok(path) = std::env::var("HEARTHSTONE_LINUX_RESOURCES") {
         debug!(path = %path, "using resources from environment");
         return Ok(PathBuf::from(path));
     }
 
-    let exe = std::env::current_exe()?;
-    if let Some(prefix) = exe.parent().and_then(|bin| bin.parent()) {
-        let share = prefix.join("share/hearthstone-linux-gui");
-        if share.exists() {
-            debug!(path = %share.display(), "using installed resources");
-            return Ok(share);
-        }
+    if let Some(share) = resource_dir_beside_exe() {
+        debug!(path = %share.display(), "using installed resources");
+        return Ok(share);
     }
 
     anyhow::bail!("could not locate hearthstone-linux-gui resources")
+}
+
+fn resource_dir_beside_exe() -> Option<PathBuf> {
+    let exe = env::current_exe().ok()?;
+    let prefix = exe.parent().and_then(|bin| bin.parent())?;
+    let share = prefix.join("share").join(RESOURCE_DIR_NAME);
+    share.exists().then_some(share)
+}
+
+/// Installed resource directories from `XDG_DATA_DIRS`, plus the usual
+/// prefixes when that variable omitted them. Used only after the layout next
+/// to the executable and a development build have both missed, so a copied
+/// binary can still find a system package install (#95).
+fn xdg_resource_dirs() -> Vec<PathBuf> {
+    xdg_resource_dirs_from(env::var_os("XDG_DATA_DIRS"))
+}
+
+fn xdg_resource_dirs_from(data_dirs: Option<std::ffi::OsString>) -> Vec<PathBuf> {
+    let data_dirs = data_dirs
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| DEFAULT_XDG_DATA_DIRS.into());
+    let mut dirs: Vec<PathBuf> = env::split_paths(&data_dirs)
+        .map(|dir| dir.join(RESOURCE_DIR_NAME))
+        .collect();
+    for prefix in ["/usr/local/share", "/usr/share"] {
+        let path = PathBuf::from(prefix).join(RESOURCE_DIR_NAME);
+        if !dirs.contains(&path) {
+            dirs.push(path);
+        }
+    }
+    dirs
 }
 
 fn stub_files() -> Result<Vec<StubFile>> {
@@ -296,7 +329,17 @@ fn stub_files() -> Result<Vec<StubFile>> {
         return Ok(stubs);
     }
 
-    anyhow::bail!("could not locate hearthstone-linux-gui stub libraries")
+    for resources in xdg_resource_dirs() {
+        let stubs = resources.join("stubs");
+        if stubs.exists() {
+            debug!(path = %stubs.display(), "using stubs from XDG data directory");
+            return stub_files_in(stubs, StubLayout::Installed);
+        }
+    }
+
+    anyhow::bail!(
+        "could not locate hearthstone-linux-gui stub libraries; install the full package instead of running only the extracted launcher binary"
+    )
 }
 
 fn stub_files_in(dir: PathBuf, layout: StubLayout) -> Result<Vec<StubFile>> {
@@ -341,6 +384,7 @@ fn dev_stub_files() -> Result<Option<Vec<StubFile>>> {
 #[cfg(test)]
 mod tests {
     use super::{copy_required, icns_png, install_window_icon, patch_corefoundation_import_bytes};
+    use std::path::PathBuf;
 
     fn icns(entries: &[(&[u8; 4], &[u8])]) -> Vec<u8> {
         let body: Vec<u8> = entries
@@ -454,6 +498,29 @@ mod tests {
             .any(|window| {
                 window == b"/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
             }));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn xdg_resource_dirs_keep_standard_prefixes() {
+        let dirs = super::xdg_resource_dirs_from(Some("/opt/share".into()));
+        assert_eq!(
+            dirs,
+            [
+                PathBuf::from("/opt/share/hearthstone-linux-gui"),
+                PathBuf::from("/usr/local/share/hearthstone-linux-gui"),
+                PathBuf::from("/usr/share/hearthstone-linux-gui"),
+            ]
+        );
+
+        let defaults = super::xdg_resource_dirs_from(None);
+        assert_eq!(
+            defaults,
+            [
+                PathBuf::from("/usr/local/share/hearthstone-linux-gui"),
+                PathBuf::from("/usr/share/hearthstone-linux-gui"),
+            ]
+        );
     }
 
     #[cfg(unix)]

@@ -329,7 +329,9 @@ Windows.
 | The app says **Login Required** | Click **Login** again and finish the browser flow (see [Browser login](#browser-login)). |
 | `--write-token` says the token format is invalid | Keep the region prefix and both dashes (`XX-<32 characters>-<account id>`); the account id length varies between accounts. |
 | The game closes the Battle.net connection with TLS errors | See [Certificate failures on rolling distros](#certificate-failures-on-rolling-distros). |
-| The game window is solid white / flickers at launch | See [White screen on some AMD GPUs](#white-screen-on-some-amd-gpus). |
+| The game window is solid white / flickers at launch | See [White or flickering window at launch](#white-or-flickering-window-at-launch). |
+| Boards, hero skins, or matches freeze or glitch above Low graphics | Set **Graphics quality** to **Low** in Game settings, then restart the game. See [Graphics freeze or glitches above Low](#graphics-freeze-or-glitches-above-low). |
+| Play shows a black screen, or Install / Update reports missing stub libraries | Upgrade to the latest release and install the full package. See [Black screen or missing stub libraries](#black-screen-or-missing-stub-libraries). |
 | Install was interrupted | Click **Install / Update** again; resumable and cached downloads will be reused. |
 | The game does not launch after an update | Click **Install / Update** once to repair Unity/runtime files. |
 | The game exits immediately with `Unable to load mono library` (NixOS flake) | Update the flake; the FHS environment now ships `zlib`, which the bundled Mono runtime requires. |
@@ -414,16 +416,50 @@ library from your distro's `mono-core` package into
 `<game dir>/Bin/Hearthstone_Data/MonoBleedingEdge/x86_64/` and launch with
 `MONO_TLS_PROVIDER=btls`.
 
-### White screen on some AMD GPUs
+### Graphics freeze or glitches above Low
 
-On some AMD integrated GPUs (for example Rembrandt / Radeon 680M), the game
-window renders solid white and flickers, while `Player.log` shows
+On both AMD and NVIDIA GPUs, some boards and hero skins can freeze the game
+or break rendering when graphics quality is Medium or High
+([#39](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/39)).
+Set **Graphics quality** to **Low** in the launcher's Game settings, or set
+`graphicsquality=0` in
+`~/Library/Preferences/Blizzard/Hearthstone/options.txt`, then start the
+game again. Those matches play normally at Low.
+
+The launcher starts the official Unity player with the host OpenGL driver.
+It does not rewrite board, portrait, or shader assets. A High-versus-Low
+`Player.log` comparison is still needed before a launcher-side rendering
+fix can be chosen.
+
+`Player.log` often also contains
 `ERROR: Shader Hidden/Universal Render Pipeline/DBufferClear shader is not
-supported on this GPU`. The Linux-repackaged game data is missing the shader
-variants these feature levels need; this cannot be fixed from the launcher at
-runtime and is tracked in [#13](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/13).
-Forcing a different renderer (`-force-glcore`, `-force-vulkan`) does not help,
-but enabling **Use discrete GPU** in the launcher may.
+supported on this GPU`. The same line appears on setups where the game runs
+normally, including NVIDIA systems, so treat it as a Unity 6 / URP log
+message unless a High-versus-Low comparison shows otherwise.
+
+### White or flickering window at launch
+
+On some setups, including AMD integrated GPUs such as Rembrandt / Radeon
+680M under Wayland, the game window can render solid white and flicker, or
+stay black ([#13](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/13)).
+`Player.log` may include the `DBufferClear` line above; that line alone does
+not identify the cause. Forcing a different renderer (`-force-glcore`,
+`-force-vulkan`) does not help. On a hybrid laptop, enabling **Discrete
+GPU** in the launcher may. Please attach `Player.log` and the launcher's
+system information report if this still happens on a current release.
+
+### Black screen or missing stub libraries
+
+A black game window on v0.2.0 came from the Unity player looking up
+CoreFoundation at a macOS path. That import is patched from v0.2.1 onward.
+Upgrade to the [latest release](https://github.com/DawnMagnet/hearthstone-linux-gui/releases/latest),
+click **Install / Update**, then click **Play**.
+
+Install the full package (AppImage, DEB, RPM, Flatpak, or Nix). Running
+only the extracted `hearthstone-linux-gui` binary leaves the stub libraries
+behind, and **Install / Update** then fails with
+`could not locate hearthstone-linux-gui stub libraries`
+([#95](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/95)).
 
 Release builds default to INFO-level logging. Detailed diagnostic logs can be
 enabled by developers with the standard `RUST_LOG` environment variable when

@@ -269,7 +269,9 @@ Tracker 类似。
 | 应用显示 **Login Required** | 再次点击 **Login** 并完成浏览器登录流程(见[浏览器登录](#浏览器登录))。 |
 | `--write-token` 提示 token 格式无效 | 保留区域前缀和两个短横线(`XX-<32 位字符>-<账号 ID>`);账号 ID 的位数因账号而异。 |
 | 游戏可以启动但无法登录 Battle.net,报 TLS 错误 | 见[滚动发行版上的证书问题](#滚动发行版上的证书问题)。 |
-| 游戏窗口启动后白屏 / 闪烁 | 见[部分 AMD GPU 白屏](#部分-amd-gpu-白屏)。 |
+| 游戏窗口启动后白屏 / 闪烁 | 见[启动时白屏或闪烁](#启动时白屏或闪烁)。 |
+| 中高画质下对局场地、英雄皮肤或对局卡住 / 花屏 | 在游戏设置中把 **画质** 设为 **低**,然后重新启动游戏。见[高于低画质时卡顿或花屏](#高于低画质时卡顿或花屏)。 |
+| 点击开始后黑屏,或安装 / 更新提示找不到 stub 库 | 升级到最新版本并安装完整软件包。见[黑屏或缺少 stub 库](#黑屏或缺少-stub-库)。 |
 | 安装过程中断 | 重新点击 **Install / Update**,断点续传和缓存会继续发挥作用。 |
 | 更新后游戏无法启动 | 点击一次 **Install / Update**,修复 Unity/runtime 文件。 |
 | 游戏立即退出并提示 `Unable to load mono library`(NixOS flake) | 更新 flake;FHS 环境现已包含内置 Mono 运行时所需的 `zlib`。 |
@@ -337,16 +339,46 @@ cert-sync --user /etc/ssl/certs/ca-bundle.crt
 `<游戏目录>/Bin/Hearthstone_Data/MonoBleedingEdge/x86_64/`,并以
 `MONO_TLS_PROVIDER=btls` 启动游戏。
 
-### 部分 AMD GPU 白屏
+### 高于低画质时卡顿或花屏
 
-在部分 AMD 集成显卡(例如 Rembrandt / Radeon 680M)上,游戏窗口白屏并持续
-闪烁,`Player.log` 中出现
+在 AMD 和 NVIDIA 显卡上,部分对局场地和英雄皮肤会在画质为中或高时导致游戏
+卡住或画面损坏
+([#39](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/39))。
+请在启动器的游戏设置中把 **画质** 设为 **低**,或在
+`~/Library/Preferences/Blizzard/Hearthstone/options.txt` 中设置
+`graphicsquality=0`,然后重新启动游戏。这些对局在低画质下可以正常进行。
+
+启动器使用系统 OpenGL 驱动启动官方 Unity 播放器,不会改写场地、肖像或
+shader 资源。要选定启动器侧的渲染修复,仍需要一份高画质与低画质对照的
+`Player.log`。
+
+`Player.log` 里还经常出现
 `ERROR: Shader Hidden/Universal Render Pipeline/DBufferClear shader is not
-supported on this GPU`。这是 Linux 重打包游戏数据缺少对应 feature level 的
-shader 变体导致的,无法在启动器运行时修复,详见
-[#13](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/13)。
-强制切换渲染后端(`-force-glcore`、`-force-vulkan`)无效,但开启启动器中的
-**Use discrete GPU** 可能有效。
+supported on this GPU`。同一行也会出现在游戏运行正常的环境中,包括 NVIDIA
+系统,因此在高/低画质对照证明之前,应把它视为 Unity 6 / URP 的日志信息。
+
+### 启动时白屏或闪烁
+
+在部分环境中,包括 Wayland 下的 AMD 集成显卡(例如 Rembrandt / Radeon
+680M),游戏窗口可能白屏并持续闪烁,或一直保持黑屏
+([#13](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/13))。
+`Player.log` 可能包含上面的 `DBufferClear` 行;仅凭这一行不能确定原因。
+强制切换渲染后端(`-force-glcore`、`-force-vulkan`)无效。在双显卡笔记本上,
+开启启动器中的 **独立显卡** 可能有效。若当前版本仍能复现,请附上
+`Player.log` 和启动器的系统信息报告。
+
+### 黑屏或缺少 stub 库
+
+v0.2.0 上的黑屏来自 Unity 播放器按 macOS 路径查找 CoreFoundation。从
+v0.2.1 起该导入已被改写。请升级到
+[最新版本](https://github.com/DawnMagnet/hearthstone-linux-gui/releases/latest),
+点击 **Install / Update**,再点击 **Play**。
+
+请安装完整软件包(AppImage、DEB、RPM、Flatpak 或 Nix)。只运行解压出来的
+`hearthstone-linux-gui` 二进制文件时,stub 库不会一起出现,
+**Install / Update** 会失败并提示
+`could not locate hearthstone-linux-gui stub libraries`
+([#95](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/95))。
 
 发布版本默认只输出 INFO 级别及以上日志。开发者本地排障时，可以使用标准 `RUST_LOG` 环境变量开启更详细日志。
 

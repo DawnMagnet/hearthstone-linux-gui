@@ -1,5 +1,5 @@
 use super::compatibility;
-use crate::{config::AppConfig, game_options, host_env, i18n::Phrase, phrase, tr};
+use crate::{config::AppConfig, game_options, graphics_diag, host_env, i18n::Phrase, phrase, tr};
 use anyhow::{Context, Result};
 use std::{
     collections::HashSet,
@@ -83,6 +83,21 @@ pub fn launch_game(
     }
     let wrappers = wrapper_chain(options, find_in_path);
     let runner = find_runtime_runner();
+    let wrapper_names: Vec<String> = wrappers
+        .iter()
+        .filter_map(|path| {
+            path.file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+        })
+        .collect();
+    graphics_diag::log_launch(&graphics_diag::LaunchContext {
+        use_discrete_gpu: options.use_discrete_gpu,
+        use_gamemode: options.use_gamemode,
+        use_mangohud: options.use_mangohud,
+        wrappers: &wrapper_names,
+        runtime_runner: runner.as_deref(),
+        graphics_env: &graphics_env,
+    });
     debug!(ld_library_path = ?library_path, "configured game library path");
     match runner.as_ref() {
         Some(runner) => {
