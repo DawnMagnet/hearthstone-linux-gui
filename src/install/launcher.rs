@@ -48,6 +48,7 @@ pub fn launch_game(
     );
     compatibility::patch_corefoundation_imports(game_dir)?;
     compatibility::install_window_icon(game_dir);
+    log_graphics_options();
     let bundled_interpreter = ensure_bundled_interpreter(&exe);
 
     info!(
@@ -585,6 +586,28 @@ fn print_interpreter(candidates: &[PathBuf], exe: &Path) -> Option<String> {
 /// is not mistaken for a system installation.
 fn find_in_path(command: &str) -> Option<PathBuf> {
     host_env::find_in_path(command)
+}
+
+/// Records the graphics keys that matter for launch diagnostics, including
+/// the Low-quality workaround tracked in issue #39.
+fn log_graphics_options() {
+    let Some(path) = game_options::options_path() else {
+        debug!("HOME is unset; skipping options.txt graphics log");
+        return;
+    };
+    match game_options::GameOptions::load(&path) {
+        Ok(options) => info!(
+            path = %path.display(),
+            graphicsquality = options.get("graphicsquality").unwrap_or("unset"),
+            vsync = options.vsync(),
+            "loaded game graphics options"
+        ),
+        Err(error) => warn!(
+            path = %path.display(),
+            error = %error,
+            "could not read options.txt for launch diagnostics"
+        ),
+    }
 }
 
 /// Whether the game's `options.txt` switches VSync off (`vsync=0`).

@@ -270,7 +270,9 @@ Hearthstone Deck Tracker unter Windows tut.
 | Die App zeigt **Anmeldung erforderlich** | Erneut auf **Anmelden** klicken und den Ablauf im Browser abschließen (siehe [Anmeldung im Browser](#anmeldung-im-browser)). |
 | `--write-token` meldet ein ungültiges Token-Format | Regionspräfix und beide Bindestriche beibehalten (`XX-<32 Zeichen>-<Konto-ID>`); die Länge der Konto-ID ist je Konto verschieden. |
 | Das Spiel trennt die Battle.net-Verbindung mit TLS-Fehlern | Siehe [Zertifikatsfehler auf Rolling-Release-Distributionen](#zertifikatsfehler-auf-rolling-release-distributionen). |
-| Das Spielfenster ist beim Start weiß oder flackert | Siehe [Weißer Bildschirm auf manchen AMD-GPUs](#weißer-bildschirm-auf-manchen-amd-gpus). |
+| Das Spielfenster ist beim Start weiß oder flackert | Siehe [Weißes oder flackerndes Fenster beim Start](#weißes-oder-flackerndes-fenster-beim-start). |
+| Spielbretter, Heldenporträts oder Partien frieren oberhalb der niedrigen Grafik ein oder werden fehlerhaft dargestellt | In den Spieleinstellungen **Grafikqualität** auf **Niedrig** stellen und das Spiel neu starten. Siehe [Einfrieren oder Darstellungsfehler oberhalb von Niedrig](#einfrieren-oder-darstellungsfehler-oberhalb-von-niedrig). |
+| Nach **Spielen** bleibt der Bildschirm schwarz, oder Installieren / Aktualisieren meldet fehlende Stub-Bibliotheken | Auf die neueste Version aktualisieren und das vollständige Paket installieren. Siehe [Schwarzer Bildschirm oder fehlende Stub-Bibliotheken](#schwarzer-bildschirm-oder-fehlende-stub-bibliotheken). |
 | Die Installation wurde unterbrochen | Erneut auf **Installieren / Aktualisieren** klicken; fortsetzbare und zwischengespeicherte Downloads werden wiederverwendet. |
 | Das Spiel startet nach einem Update nicht | Einmal auf **Installieren / Aktualisieren** klicken, um Unity- und Laufzeitdateien zu reparieren. |
 | Das Spiel beendet sich sofort mit `Unable to load mono library` (NixOS-Flake) | Den Flake aktualisieren; die FHS-Umgebung enthält inzwischen `zlib`, das die mitgelieferte Mono-Laufzeit braucht. |
@@ -361,18 +363,55 @@ kopiere diese Bibliothek aus dem Paket `mono-core` deiner Distribution nach
 `<Spielverzeichnis>/Bin/Hearthstone_Data/MonoBleedingEdge/x86_64/` und starte
 mit `MONO_TLS_PROVIDER=btls`.
 
-### Weißer Bildschirm auf manchen AMD-GPUs
+### Einfrieren oder Darstellungsfehler oberhalb von Niedrig
 
-Auf manchen integrierten AMD-GPUs (zum Beispiel Rembrandt / Radeon 680M)
-bleibt das Spielfenster weiß und flackert, während `Player.log` die Meldung
+Auf AMD- und NVIDIA-GPUs können manche Spielbretter und Heldenporträts das
+Spiel einfrieren oder die Darstellung beschädigen, wenn die Grafikqualität
+Mittel oder Hoch ist
+([#39](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/39)).
+Stelle in den Spieleinstellungen des Launchers **Grafikqualität** auf
+**Niedrig**, oder setze `graphicsquality=0` in
+`~/Library/Preferences/Blizzard/Hearthstone/options.txt`, und starte das
+Spiel erneut. Diese Partien laufen auf Niedrig normal.
+
+Der Launcher startet den offiziellen Unity-Player mit dem OpenGL-Treiber
+des Systems. Er schreibt keine Brett-, Porträt- oder Shader-Dateien um.
+Bevor eine launcherseitige Rendering-Korrektur gewählt werden kann, wird
+noch ein Vergleich der `Player.log` von Hoch und Niedrig gebraucht.
+
+`Player.log` enthält oft zusätzlich
 `ERROR: Shader Hidden/Universal Render Pipeline/DBufferClear shader is not
-supported on this GPU` enthält. Den für Linux umgepackten Spieldaten fehlen
-die Shader-Varianten, die diese Funktionsstufen brauchen; der Launcher kann
-das zur Laufzeit nicht beheben. Der Fehler wird in
-[#13](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/13)
-verfolgt. Einen anderen Renderer zu erzwingen (`-force-glcore`,
-`-force-vulkan`) hilft nicht, die Option **Dedizierte GPU** im Launcher
-möglicherweise schon.
+supported on this GPU`. Dieselbe Zeile erscheint auf Systemen, auf denen
+das Spiel normal läuft, einschließlich NVIDIA, und gilt daher als
+Unity-6-/URP-Protokollzeile, solange ein Hoch-/Niedrig-Vergleich nichts
+anderes zeigt.
+
+### Weißes oder flackerndes Fenster beim Start
+
+Auf manchen Systemen, darunter integrierte AMD-GPUs wie Rembrandt /
+Radeon 680M unter Wayland, kann das Spielfenster weiß bleiben und flackern
+oder schwarz bleiben
+([#13](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/13)).
+`Player.log` kann die `DBufferClear`-Zeile oben enthalten; diese Zeile
+allein benennt die Ursache nicht. Einen anderen Renderer zu erzwingen
+(`-force-glcore`, `-force-vulkan`) hilft nicht. Auf einem Hybrid-Laptop
+kann die Option **Dedizierte GPU** im Launcher helfen. Wenn das mit einer
+aktuellen Version weiter auftritt, bitte `Player.log` und den
+Systeminformationsbericht des Launchers anhängen.
+
+### Schwarzer Bildschirm oder fehlende Stub-Bibliotheken
+
+Ein schwarzes Spielfenster unter v0.2.0 kam daher, dass der Unity-Player
+CoreFoundation unter einem macOS-Pfad suchte. Dieser Import wird ab v0.2.1
+umgeschrieben. Aktualisiere auf die
+[neueste Version](https://github.com/DawnMagnet/hearthstone-linux-gui/releases/latest),
+klicke auf **Installieren / Aktualisieren** und dann auf **Spielen**.
+
+Installiere das vollständige Paket (AppImage, DEB, RPM, Flatpak oder Nix).
+Wer nur die entpackte Datei `hearthstone-linux-gui` startet, lässt die
+Stub-Bibliotheken zurück; **Installieren / Aktualisieren** scheitert dann
+mit `could not locate hearthstone-linux-gui stub libraries`
+([#95](https://github.com/DawnMagnet/hearthstone-linux-gui/issues/95)).
 
 Release-Builds protokollieren standardmäßig auf der Stufe INFO. Ausführliche
 Diagnoseprotokolle lassen sich beim lokalen Debuggen über die übliche

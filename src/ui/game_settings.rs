@@ -168,6 +168,7 @@ pub fn open(
             vsync_row.set_title(&tr!("game_settings.vsync"));
             vsync_row.set_subtitle(&tr!("game_settings.vsync_subtitle"));
             quality_row.set_title(&tr!("game_settings.quality"));
+            quality_row.set_subtitle(&tr!("game_settings.quality_subtitle"));
         });
     }
 

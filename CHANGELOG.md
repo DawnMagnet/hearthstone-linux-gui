@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Troubleshooting in the English, Chinese, and German READMEs now treats the
+  Unity `DBufferClear` line as a common log message, documents the Low
+  graphics-quality workaround for board and hero-skin freezes on AMD and
+  NVIDIA (#39, #13), and tells users to install the full package after a
+  black screen or a missing-stub error (#95).
+- Game settings show that Low graphics quality is the workaround when boards
+  or hero skins freeze or glitch. Launch logs record `graphicsquality` and
+  VSync from `options.txt`.
+- A copied launcher binary can still find stub libraries from
+  `XDG_DATA_DIRS` or the usual `/usr/share` prefixes. The missing-stub error
+  tells the user to install the full package.
+
 ## v0.4.2 - 2026-12-20
 
 ### Added
