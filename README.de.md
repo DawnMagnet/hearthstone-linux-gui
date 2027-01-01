@@ -16,6 +16,13 @@
   <a href="https://github.com/DawnMagnet/hearthstone-linux-gui/releases/latest">Neueste Version</a>
 </p>
 
+<p align="center">
+  <img alt="Linux x86_64" src="https://img.shields.io/badge/Linux-x86__64-2f6f73?style=flat-square">
+  <img alt="GTK4" src="https://img.shields.io/badge/GTK-4-4a86cf?style=flat-square">
+  <img alt="Rust" src="https://img.shields.io/badge/Rust-native-b94700?style=flat-square">
+  <img alt="Packages" src="https://img.shields.io/badge/AppImage%20%7C%20DEB%20%7C%20RPM%20%7C%20Flatpak%20%7C%20Nix-ready-6750a4?style=flat-square">
+</p>
+
 **Hearthstone Linux Launcher** (`hearthstone-linux-gui`) ist ein
 inoffizieller, von der Community gebauter nativer GTK4-Desktop-Manager, mit dem sich
 Hearthstone unter Linux installieren, aktualisieren, anmelden und starten
@@ -51,7 +58,8 @@ lässt.
   aus einem GTK4-Fenster.
 - **Übersetzte Oberfläche**: Englisch, Deutsch, Französisch und vereinfachtes Chinesisch;
   der Launcher folgt der Systemsprache und lässt sich über das Zahnradmenü
-  oben rechts umstellen.
+  oben rechts umstellen. Das Fenster bleibt offen: Beschriftungen, Menüs und
+  Statustexte aktualisieren sich sofort.
 - **GameMode und MangoHud**: Optionale Schalter starten das Spiel über
   `gamemoderun` und mit dem MangoHud-Overlay, sofern beides installiert ist.
 - **Editor für Spieleinstellungen**: Bildratenbegrenzung, VSync und
